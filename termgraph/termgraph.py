@@ -84,6 +84,18 @@ def init_args() -> dict:
     parser.add_argument(
         "--percentage", action="store_true", help="Display the number in percentage"
     )
+    parser.add_argument(
+        "--highlight-range", help="Highlight ranges (e.g., 10-50,80-100)", metavar="RANGE"
+    )
+    parser.add_argument(
+        "--highlight-colors", nargs="*", help="Colors for highlighted ranges", metavar="COLOR"
+    )
+    parser.add_argument(
+        "--highlight-borders", nargs="*", help="Borders for highlighted ranges", metavar="BORDER"
+    )
+    parser.add_argument(
+        "--highlight-ticks", nargs="*", help="Ticks for highlighted ranges", metavar="TICK"
+    )
 
     if len(sys.argv) == 1:
         if sys.stdin.isatty():
@@ -122,9 +134,17 @@ def chart(data_obj: Data, args: dict, colors: list) -> None:
     chart_args_dict = dict(args)
     if "color" in chart_args_dict:
         chart_args_dict["colors"] = chart_args_dict.pop("color")
+    
+    # Map highlight range arguments
+    if "highlight_range" in chart_args_dict:
+        chart_args_dict["highlight_range"] = chart_args_dict["highlight_range"]
+    if "highlight_colors" in chart_args_dict:
+        chart_args_dict["highlight_colors"] = chart_args_dict["highlight_colors"]
+    if "highlight_ticks" in chart_args_dict:
+        chart_args_dict["highlight_ticks"] = chart_args_dict["highlight_ticks"]
 
     # Remove CLI-specific args that don't belong in chart Args
-    cli_only_args = ["filename", "delim", "verbose", "version"]
+    cli_only_args = ["filename", "delim", "verbose", "version", "highlight_borders"]  # highlight_borders not yet implemented
     for cli_arg in cli_only_args:
         chart_args_dict.pop(cli_arg, None)
 
