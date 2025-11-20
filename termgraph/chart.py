@@ -80,6 +80,55 @@ class Chart:
 
         raise NotImplementedError()
 
+    def _parse_highlight_ranges(self) -> List[Tuple[float, float]]:
+        """Parse highlight ranges from arguments."""
+        highlight_range = self.args.get_arg("highlight_range")
+        if not highlight_range:
+            return []
+        
+        ranges = []
+        for range_str in highlight_range.split(","):
+            try:
+                min_val, max_val = map(float, range_str.split("-"))
+                ranges.append((min_val, max_val))
+            except ValueError:
+                continue  # Skip invalid ranges
+        return ranges
+    
+    def _get_highlight_style(self, value: float) -> tuple[int | None, str | None]:
+        """Get highlight style for a given value."""
+        ranges = self._parse_highlight_ranges()
+        if not ranges:
+            return None, None
+        
+        highlight_colors = self.args.get_arg("highlight_colors")
+        highlight_ticks = self.args.get_arg("highlight_ticks")
+        
+        # Find the first range that contains the value
+        for idx, (min_val, max_val) in enumerate(ranges):
+            if min_val <= value <= max_val:
+                color = None
+                tick = None
+                
+                # Get color for this range
+                if highlight_colors and isinstance(highlight_colors, list) and idx < len(highlight_colors):
+                    color = highlight_colors[idx]
+                    if isinstance(color, str):
+                        # Convert color name to ANSI code
+                        color = AVAILABLE_COLORS.get(color.lower(), None)
+                    elif not isinstance(color, int):
+                        color = None
+                
+                # Get tick for this range
+                if highlight_ticks and isinstance(highlight_ticks, list) and idx < len(highlight_ticks):
+                    tick = highlight_ticks[idx]
+                    if not isinstance(tick, str):
+                        tick = None
+                
+                return color, tick
+        
+        return None, None
+    
     def _print_header(self) -> None:
         title = self.args.get_arg("title")
 
@@ -150,12 +199,17 @@ class HorizontalChart(Chart):
         # Get custom tick if set, otherwise use default TICK
         custom_tick = self.args.get_arg("custom_tick")
         tick = custom_tick if isinstance(custom_tick, str) and custom_tick else TICK
+        
+        # Get highlight style for this value
+        highlight_color, highlight_tick = self._get_highlight_style(float(value))
 
         print_row_core(
             value=float(value),
             num_blocks=int(num_blocks),
             val_min=float(val_min),
             color=color,
+            highlight_color=highlight_color,
+            highlight_tick=highlight_tick,
             zero_as_small_tick=bool(self.args.get_arg("label_before")),
             tick=tick,
         )

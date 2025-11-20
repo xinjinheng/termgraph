@@ -44,6 +44,8 @@ def print_row_core(
     num_blocks: int,
     val_min: float,
     color: int | None = None,
+    highlight_color: int | None = None,
+    highlight_tick: str | None = None,
     label_before: bool = False,
     zero_as_small_tick: bool = False,
     tick: str = TICK,
@@ -55,11 +57,18 @@ def print_row_core(
         num_blocks: Number of blocks/ticks to print
         val_min: Minimum value in dataset
         color: ANSI color code (optional)
+        highlight_color: ANSI color code for highlighting (optional)
+        highlight_tick: Custom tick character for highlighting (optional)
         label_before: Whether to use small tick for zero values with label_before
         zero_as_small_tick: Additional condition for using small tick on zero
         tick: Custom tick character to use (defaults to TICK constant)
     """
     sys.stdout.write("\033[0m")  # no color
+
+    # Determine if we need to use highlight style
+    use_highlight = highlight_color is not None or highlight_tick is not None
+    active_color = highlight_color if highlight_color is not None else color
+    active_tick = highlight_tick if highlight_tick is not None else tick
 
     if (num_blocks < 1 and (value > val_min or value > 0)) or (
         zero_as_small_tick and value == 0.0
@@ -68,10 +77,10 @@ def print_row_core(
         # and the normal value is less than one.
         sys.stdout.write(SM_TICK)
     else:
-        if color:
-            sys.stdout.write(f"\033[{color}m")  # Start to write colorized.
+        if active_color:
+            sys.stdout.write(f"\033[{active_color}m")  # Start to write colorized.
         for _ in range(num_blocks):
-            sys.stdout.write(tick)
+            sys.stdout.write(active_tick)
 
-    if color:
+    if active_color:
         sys.stdout.write("\033[0m")  # Back to original.

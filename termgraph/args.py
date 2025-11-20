@@ -30,6 +30,10 @@ class Args:
         "label_before": False,
         "percentage": False,
         "no_readable": False,
+        "highlight_range": None,
+        "highlight_colors": None,
+        "highlight_borders": None,
+        "highlight_ticks": None,
     }
 
     def __init__(self, **kwargs):
